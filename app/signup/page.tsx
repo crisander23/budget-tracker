@@ -1,107 +1,60 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { supabase } from "../lib/supabase";
-import { Line, Doughnut } from "react-chartjs-2";
-import "chart.js/auto";
+import { useRouter } from "next/navigation";
 
-type Budget = {
-  entry_date: string;
-  income: number;
-  savings: number;
-};
+export default function SignupPage() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const router = useRouter();
 
-export default function SummaryPage() {
-  const [data, setData] = useState<Budget[]>([]);
+  async function signup() {
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+    });
 
-  useEffect(() => {
-    load();
-  }, []);
+    if (error) {
+      alert(error.message);
+      return;
+    }
 
-  async function load() {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) return;
-
-    const { data } = await supabase
-      .from("budgets")
-      .select("entry_date,income,savings")
-      .eq("user_id", user.id);
-
-    setData(data || []);
+    router.push("/login");
   }
 
-  const totalIncome = data.reduce((a, b) => a + b.income, 0);
-  const totalSavings = data.reduce((a, b) => a + b.savings, 0);
-
-  /* Chart Data */
-  const labels = data.map(d => d.entry_date);
-  const incomeSeries = data.map(d => d.income);
-  const savingsSeries = data.map(d => d.savings);
-
   return (
-    <div className="max-w-7xl mx-auto p-6 space-y-6">
+    <div className="min-h-screen flex items-center justify-center bg-gray-100">
+      <div className="bg-white p-6 rounded shadow w-full max-w-sm">
+        <h1 className="text-xl font-bold mb-4">Create Account</h1>
 
-      {/* KPI ROW */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <KPI title="Total Income" value={`₱${totalIncome.toLocaleString()}`} />
-        <KPI title="Total Savings" value={`₱${totalSavings.toLocaleString()}`} />
-        <KPI title="Entries" value={data.length.toString()} />
-        <KPI title="Avg Income" value={`₱${(totalIncome / (data.length || 1)).toFixed(0)}`} />
+        <input
+          className="border p-2 w-full mb-3"
+          placeholder="Email"
+          onChange={e => setEmail(e.target.value)}
+        />
+
+        <input
+          type="password"
+          className="border p-2 w-full mb-4"
+          placeholder="Password"
+          onChange={e => setPassword(e.target.value)}
+        />
+
+        <button
+          onClick={signup}
+          className="bg-blue-600 text-white w-full py-2 rounded"
+        >
+          Sign up
+        </button>
+
+        <p className="text-sm text-center mt-4">
+          Already have an account?{" "}
+          <a href="/login" className="text-blue-600 underline">
+            Login
+          </a>
+        </p>
       </div>
-
-      {/* CHARTS */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="card lg:col-span-2">
-          <h3 className="font-medium mb-4">Income vs Savings</h3>
-          <Line
-            data={{
-              labels,
-              datasets: [
-                {
-                  label: "Income",
-                  data: incomeSeries,
-                  fill: true,
-                  backgroundColor: "rgba(91,91,214,0.15)",
-                  borderColor: "#5b5bd6",
-                },
-                {
-                  label: "Savings",
-                  data: savingsSeries,
-                  fill: true,
-                  backgroundColor: "rgba(34,197,94,0.15)",
-                  borderColor: "#22c55e",
-                },
-              ],
-            }}
-          />
-        </div>
-
-        <div className="card">
-          <h3 className="font-medium mb-4">Allocation</h3>
-          <Doughnut
-            data={{
-              labels: ["Savings", "Spent"],
-              datasets: [
-                {
-                  data: [totalSavings, totalIncome - totalSavings],
-                  backgroundColor: ["#22c55e", "#5b5bd6"],
-                },
-              ],
-            }}
-          />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function KPI({ title, value }: { title: string; value: string }) {
-  return (
-    <div className="card">
-      <p className="text-sm text-gray-500">{title}</p>
-      <p className="text-2xl font-semibold mt-1">{value}</p>
     </div>
   );
 }

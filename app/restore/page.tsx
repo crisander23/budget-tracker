@@ -7,6 +7,13 @@ import type { BudgetRecord } from "../types/budget";
 export default function RestorePage() {
   const [records, setRecords] = useState<BudgetRecord[]>([]);
   const [loading, setLoading] = useState(true);
+useEffect(() => {
+  supabase.auth.getUser().then(({ data }) => {
+    if (!data.user) {
+      window.location.href = "/login";
+    }
+  });
+}, []);
 
   useEffect(() => {
     async function load() {

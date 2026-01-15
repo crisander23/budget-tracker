@@ -60,6 +60,13 @@ export default function SummaryPage() {
   const [selectedMonth, setSelectedMonth] = useState("");
   const [editing, setEditing] = useState<BudgetRecord | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+useEffect(() => {
+  supabase.auth.getUser().then(({ data }) => {
+    if (!data.user) {
+      window.location.href = "/login";
+    }
+  });
+}, []);
 
   /* -------- LOAD DATA -------- */
   useEffect(() => {

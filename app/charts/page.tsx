@@ -29,6 +29,13 @@ export default function ChartsPage() {
   const [income, setIncome] = useState<number[]>([]);
   const [savings, setSavings] = useState<number[]>([]);
   const [totals, setTotals] = useState({ needs: 0, wants: 0, savings: 0 });
+useEffect(() => {
+  supabase.auth.getUser().then(({ data }) => {
+    if (!data.user) {
+      window.location.href = "/login";
+    }
+  });
+}, []);
 
   useEffect(() => {
     async function load() {
